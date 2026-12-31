@@ -4,7 +4,7 @@ function siapkan() {
   ss.setSpreadsheetTimeZone('Asia/Jakarta');
 
   const k = ss.getSheetByName('Kunjungan') || ss.insertSheet('Kunjungan');
-  if (k.getLastRow() === 0) k.appendRow(['Nama akun IG', 'Tanggal', 'Waktu (WIB)']);
+  if (k.getLastRow() === 0) k.appendRow(['Tanggal', 'Waktu (WIB)', 'Sumber', 'Perangkat']);
 
   if (ss.getSheetByName('Saham')) return; // jangan timpa daftar Anda
   const s = ss.insertSheet('Saham');
@@ -30,15 +30,16 @@ function doGet() {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-// Web mengirim nama akun; tanggal dan waktu diisi otomatis di sini
+// Dipanggil otomatis setiap ada kunjungan
 function doPost(e) {
-  let nama = String(e.postData.contents || '').trim().replace(/^@/, '');
-  nama = /^[A-Za-z0-9._]{1,30}$/.test(nama) ? '@' + nama : '(tidak diisi)';
+  let d = {};
+  try { d = JSON.parse(e.postData.contents); } catch (x) {}
   const t = new Date();
   SpreadsheetApp.getActive().getSheetByName('Kunjungan').appendRow([
-    nama,
     Utilities.formatDate(t, 'Asia/Jakarta', 'dd/MM/yyyy'),
-    Utilities.formatDate(t, 'Asia/Jakarta', 'HH:mm:ss')
+    Utilities.formatDate(t, 'Asia/Jakarta', 'HH:mm:ss'),
+    d.sumber === 'Instagram' ? 'Instagram' : 'Lainnya',
+    d.alat === 'HP/Tablet' ? 'HP/Tablet' : 'Komputer'
   ]);
   return ContentService.createTextOutput('ok');
 }
