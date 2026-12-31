@@ -4,7 +4,7 @@ function siapkan() {
   ss.setSpreadsheetTimeZone('Asia/Jakarta');
 
   const k = ss.getSheetByName('Kunjungan') || ss.insertSheet('Kunjungan');
-  if (k.getLastRow() === 0) k.appendRow(['Tanggal', 'Waktu (WIB)', 'Sumber', 'Perangkat', 'Model HP', 'Perkiraan lokasi']);
+  if (k.getLastRow() === 0) k.appendRow(['Tanggal', 'Waktu (WIB)', 'Sumber', 'Perangkat', 'Model HP', 'Perkiraan lokasi', 'Peta']);
 
   if (ss.getSheetByName('Saham')) return; // jangan timpa daftar Anda
   const s = ss.insertSheet('Saham');
@@ -41,7 +41,8 @@ function doPost(e) {
     d.sumber === 'Instagram' ? 'Instagram' : 'Lainnya',
     d.alat === 'HP/Tablet' ? 'HP/Tablet' : 'Komputer',
     String(d.model || '').replace(/[^A-Za-z0-9 ,_-]/g, '').replace(/^[-,]+/, '').slice(0, 40) || 'tidak diketahui',
-    String(d.lokasi || '').replace(/[=+@<>]/g, '').replace(/^-+/, '').slice(0, 80) || 'tidak diketahui'
+    String(d.lokasi || '').replace(/[=+@<>]/g, '').replace(/^-+/, '').slice(0, 80) || 'tidak diketahui',
+    /^-?\d+(\.\d+)?,-?\d+(\.\d+)?$/.test(d.koordinat) ? 'https://www.google.com/maps?q=' + d.koordinat : ''
   ]);
   return ContentService.createTextOutput('ok');
 }
