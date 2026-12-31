@@ -50,24 +50,19 @@ $('tampil').addEventListener('click', () => tampilProfil());
 const mikroLama = MUAT.mikro;
 MUAT.mikro = () => { mikroLama(); muatSaham(); };
 
-// ===== Buku tamu pengunjung =====
+// ===== Catat kunjungan otomatis, sekali per sesi browser =====
 let sudah = false;
-try{ sudah = !!localStorage.getItem('tamu'); }catch(e){}
+try{ sudah = !!sessionStorage.getItem('kunjung'); }catch(e){}
 if(!sudah && API.startsWith('https')){
-  const d = document.createElement('dialog');
-  d.style.cssText = 'background:#07140d;color:#d8f5e4;border:1px solid #174a2c;border-radius:14px;width:min(340px,92vw);text-align:center';
-  d.innerHTML = `<h2>Halo! Siapa yang mampir?</h2>
-    <p class="muted">Tanggal dan waktu kunjungan Anda dicatat oleh pemilik web. Nama akun Instagram boleh dikosongkan.</p>
-    <input placeholder="Nama akun Instagram" aria-label="Nama akun Instagram" maxlength="31" autocapitalize="off">
-    <button style="width:100%;margin-top:8px">Masuk</button>`;
-  document.body.append(d);
-  d.querySelector('button').onclick = () => {
-    fetch(API, {method:'POST', mode:'no-cors', body:d.querySelector('input').value}).catch(() => {});
-    try{ localStorage.setItem('tamu','1'); }catch(e){}
-    d.close();
-  };
-  d.showModal();
+  const ua = navigator.userAgent;
+  const isi = JSON.stringify({sumber: /Instagram/i.test(ua) ? 'Instagram' : 'Lainnya', alat: /Android|iPhone|iPad/i.test(ua) ? 'HP/Tablet' : 'Komputer'});
+  fetch(API, {method:'POST', mode:'no-cors', body:isi})
+    .then(() => { try{ sessionStorage.setItem('kunjung','1'); }catch(e){} }).catch(() => {});
 }
+const info = document.createElement('p');
+info.className = 'muted';
+info.textContent = 'Web ini mencatat tanggal, waktu, dan jenis perangkat setiap kunjungan.';
+document.querySelector('main').append(info);
 
 buka();
 })();
