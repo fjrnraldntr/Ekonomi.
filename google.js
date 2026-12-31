@@ -53,15 +53,20 @@ MUAT.mikro = () => { mikroLama(); muatSaham(); };
 // ===== Catat kunjungan otomatis, sekali per sesi browser =====
 let sudah = false;
 try{ sudah = !!sessionStorage.getItem('kunjung'); }catch(e){}
-if(!sudah && API.startsWith('https')){
+if(!sudah && API.startsWith('https')){(async () => {
   const ua = navigator.userAgent;
-  const isi = JSON.stringify({sumber: /Instagram/i.test(ua) ? 'Instagram' : 'Lainnya', alat: /Android|iPhone|iPad/i.test(ua) ? 'HP/Tablet' : 'Komputer'});
+  let model = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : '';
+  const ig = ua.match(/Instagram [^(]*Android \(([^)]*)\)/), ip = ua.match(/(iPhone|iPad)\d+,\d+/);
+  if(ig) model = ig[1].split(';').slice(3,5).join('').trim();
+  else if(ip) model = ip[0];
+  else try{ model = (await navigator.userAgentData.getHighEntropyValues(['model'])).model || model; }catch(e){}
+  const isi = JSON.stringify({model, sumber: /Instagram/i.test(ua) ? 'Instagram' : 'Lainnya', alat: /Android|iPhone|iPad/i.test(ua) ? 'HP/Tablet' : 'Komputer'});
   fetch(API, {method:'POST', mode:'no-cors', body:isi})
     .then(() => { try{ sessionStorage.setItem('kunjung','1'); }catch(e){} }).catch(() => {});
-}
+})();}
 const info = document.createElement('p');
 info.className = 'muted';
-info.textContent = 'Web ini mencatat tanggal, waktu, dan jenis perangkat setiap kunjungan.';
+info.textContent = 'Web ini mencatat tanggal, waktu, jenis perangkat, dan model HP setiap kunjungan.';
 document.querySelector('main').append(info);
 
 buka();
