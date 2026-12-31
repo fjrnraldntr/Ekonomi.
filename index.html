@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ekonomi</title>
+<style>
+  :root{color-scheme:dark}
+  *{box-sizing:border-box}
+  body{margin:0;background:#000;color:#d8f5e4;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+  nav{flex-wrap:wrap;position:sticky;top:0;z-index:5;display:flex;gap:4px;padding:6px;background:#000}
+  nav a{flex:1 0 23%;display:grid;place-items:center;min-height:44px;font-size:.8rem;text-align:center;text-decoration:none;color:#2dea7e;border:1px solid #174a2c;border-radius:6px}
+  nav a.aktif{background:#2dea7e;color:#000;font-weight:700}
+  main{padding:0 10px 24px}
+  h2{font-size:1.1rem}
+  .muted{color:#76a88a;font-size:.85rem}
+  .bar{display:flex;gap:4px;margin:8px 0}
+  button,select,input{min-height:44px;background:#07140d;color:#d8f5e4;border:1px solid #174a2c;border-radius:6px;font:inherit}
+  .bar button{flex:1;padding:0}
+  button.aktif{background:#2dea7e;color:#000}
+  select{width:100%}
+  input{width:100%;padding:4px 8px}
+  .tabel{max-height:320px;overflow:auto}
+  table{width:100%;border-collapse:collapse;font-size:.85rem}
+  td,th{padding:8px 4px;border-bottom:1px solid #174a2c;text-align:right}
+  td:first-child,th:first-child{text-align:left}
+  #tv{height:65vh;min-height:360px}
+  a{color:#2dea7e}
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<main>
+<section id="emas">
+  <h2>XAUUSD <span id="usd">–</span></h2>
+  <div id="tv"></div>
+  <div class="bar" id="tf"></div>
+  <p class="muted" id="status">Mengambil data…</p>
+  <p class="muted" id="info-perak"></p>
+  <h2>Harga per karat</h2>
+  <p class="muted">Perkiraan toko = (spot + margin + ongkos) + pajak. Angka awal hanya contoh.</p>
+  <label class="muted">Ongkos (Rp/gram)<input id="ongkos" type="number" value="100000"></label>
+  <label class="muted">Margin (%)<input id="margin" type="number" value="10"></label>
+  <label class="muted">Pajak (%)<input id="pajak" type="number" value="1.65"></label>
+  <table><thead><tr><th>Karat</th><th>Spot per gram</th><th>Toko per gram</th></tr></thead><tbody id="karat"></tbody></table>
+</section>
+<section id="perak">
+  <h2>XAGUSD <span id="usd-perak">–</span></h2>
+  <div id="tv-perak" style="height:65vh;min-height:360px"></div>
+  <div class="bar" id="tf-perak"></div>
+  <p class="muted" id="st-perak">Mengambil data…</p>
+  <h2>Harga per kadar</h2>
+  <p class="muted">Perkiraan toko = (spot + margin + ongkos) + pajak. Isi sesuai toko Anda.</p>
+  <label class="muted">Ongkos (Rp/gram)<input id="ag-ongkos" type="number" value="45000"></label>
+  <label class="muted">Margin (%)<input id="ag-margin" type="number" value="30"></label>
+  <label class="muted">Pajak (%)<input id="ag-pajak" type="number" value="11"></label>
+  <table><thead><tr><th>Kadar</th><th>Spot per gram</th><th>Toko per gram</th></tr></thead><tbody id="t-perak"></tbody></table>
+</section>
+<section id="perunggu">
+  <h2>Perunggu (perkiraan) <span id="usd-perunggu">–</span></h2>
+  <p class="muted">Perunggu tidak punya harga pasar sendiri. Ini hitungan nilai bahan: campuran tembaga dan timah. Grafik di bawah adalah grafik tembaga.</p>
+  <div id="tv-perunggu" style="height:65vh;min-height:360px"></div>
+  <div class="bar" id="tf-perunggu"></div>
+  <p class="muted" id="st-perunggu">Mengambil data…</p>
+  <label class="muted">Kadar tembaga (%), sisanya timah<input id="cu" type="number" value="88" min="0" max="100"></label>
+  <label class="muted">Harga timah (USD/kg), isi sendiri<input id="sn" type="number" min="0"></label>
+  <table><thead><tr><th>Bahan</th><th>USD per kg</th><th>Rp per kg</th></tr></thead><tbody id="t-perunggu"></tbody></table>
+</section>
+<section id="kripto">
+  <h2>Harga kripto per koin</h2>
+  <p class="muted">Di Indonesia kripto boleh diperdagangkan sebagai aset lewat pedagang berizin OJK, bukan sebagai alat bayar. Cek daftar aset di bursa kripto berizin sebelum membeli.</p>
+  <p class="muted" id="st-kripto">Mengambil data…</p>
+  <div class="tabel" style="white-space:nowrap;max-height:none"><table><thead><tr><th>Koin</th><th>USD</th><th>Rupiah</th><th>24 jam</th><th>Tertinggi sepanjang masa</th><th>Terendah</th></tr></thead><tbody id="t-kripto"></tbody></table></div>
+  <h2>Grafik koin</h2><select id="koin" aria-label="Koin"></select><div id="g-kripto"></div>
+</section>
+<section id="makro">
+  <h2>Indeks dan harga (bisa tertunda)</h2><div id="poin"></div>
+  <h2>Makro, PDB, dan utang negara besar</h2>
+  <p class="muted">Bunga, inflasi, pertumbuhan, dan pengangguran: angka tetap dari file Anda (per 26 Desember 2026), belum saya periksa ulang. PDB dan utang pemerintah pusat: tahun terbaru Bank Dunia, utang dalam dolar adalah hitungan. Geser tabel ke samping.</p>
+  <div class="tabel" style="white-space:nowrap"><table><thead><tr><th>Negara</th><th>Bunga</th><th>Inflasi</th><th>Tumbuh</th><th>Pengangguran</th><th>PDB (USD)</th><th>Utang % PDB</th><th>Utang (USD)</th></tr></thead><tbody id="negara"></tbody></table></div>
+  <h2>Grafik indeks dan kurs sepanjang masa</h2><select id="s-makro" aria-label="Simbol"></select><div id="g-makro"></div>
+  <h2>Kalender ekonomi</h2><div id="kalender"></div>
+  <h2>Semua negara per benua</h2>
+  <p class="muted">Data tahun terbaru tiap negara, tahunnya dalam kurung. Geser tabel ke samping.</p>
+  <select id="benua" aria-label="Benua"></select>
+  <div class="tabel" style="white-space:nowrap"><table><thead><tr><th>Negara</th><th>PDB (USD miliar)</th><th>Tumbuh %</th><th>Inflasi %</th><th>Pengangguran %</th><th>Utang % PDB</th></tr></thead><tbody id="semua"></tbody></table></div>
+  <h2>Makro per negara sejak 1960</h2><select id="n-makro" aria-label="Negara"></select><div id="d-makro"></div>
+</section>
+<section id="mikro">
+  <h2>Mikro semua negara per benua</h2>
+  <p class="muted">Data tahun terbaru tiap negara, tahunnya dalam kurung. Geser tabel ke samping.</p>
+  <select id="benua-mikro" aria-label="Benua"></select>
+  <div class="tabel" style="white-space:nowrap"><table><thead><tr><th>Negara</th><th>Perusahaan di bursa</th><th>Nilai saham (USD miliar)</th><th>Bisnis baru per 1.000</th><th>Kredit swasta % PDB</th><th>Investasi asing (USD miliar)</th></tr></thead><tbody id="semua-mikro"></tbody></table></div>
+  <h2>Grafik saham sepanjang masa</h2><p class="muted">Ketuk nama simbol di grafik untuk mencari perusahaan lain.</p><select id="s-mikro" aria-label="Saham"></select><div id="g-mikro"></div>
+  <input id="kode" placeholder="Kode lain, contoh IDX:UNVR, lalu Enter" aria-label="Kode saham">
+  <h2>Laporan keuangan</h2>
+  <p class="muted">Pilih bursa, ketik kode saham, lalu tekan Tampilkan.</p>
+  <select id="bursa" aria-label="Bursa"></select>
+  <div class="bar"><input id="emiten" placeholder="Contoh: UNVR" aria-label="Kode emiten"><button id="tampil">Tampilkan</button></div>
+  <div id="keuangan"></div>
+  <h2>Profil perusahaan</h2><div id="profil"></div>
+  <h2>Daftar saham per pasar</h2><p class="muted">Pilih pasar. Untuk melihat rinciannya, ketik kode saham di kotak di atas.</p><select id="pasar-saham" aria-label="Pasar saham"></select><div id="daftar-saham"></div>
+  <h2>Saham perusahaan besar</h2><div id="saham"></div>
+  <h2>Mikro per negara sejak 1960</h2><select id="n-mikro" aria-label="Negara"></select><div id="d-mikro"></div>
+</section>
+<section id="berita">
+  <h2>Berita pasar</h2><select id="topik" aria-label="Topik berita"></select><div id="arus"></div>
+  <h2>Cari berita apa saja</h2><input id="kata" placeholder="Ketik topik lalu tekan Enter" aria-label="Kata kunci">
+  <h2>Cari berita per wilayah</h2><p id="wilayah"></p>
+</section>
+<section id="dunia">
+  <h2>Perbandingan kawasan dan kelompok pendapatan</h2>
+  <p class="muted">Tahun terbaru, tahunnya dalam kurung. Geser tabel ke samping.</p>
+  <div class="tabel" style="white-space:nowrap"><table><thead><tr><th>Wilayah</th><th>PDB (USD triliun)</th><th>Tumbuh %</th><th>Inflasi %</th><th>Nganggur %</th><th>Penduduk (juta)</th></tr></thead><tbody id="kawasan"></tbody></table></div>
+  <h2>Total dunia sejak 1960</h2><div id="d-dunia"></div>
+  <h2>Peringkat semua negara</h2>
+  <select id="urut" aria-label="Urutkan menurut"></select>
+  <div class="tabel"><table><thead><tr><th>Negara</th><th>Nilai</th><th>Tahun</th></tr></thead><tbody id="peringkat"></tbody></table></div>
+</section>
+<p class="muted">Sumber: gold-api.com, Coinbase, Bank Dunia, TradingView. Data pasar bisa tertunda.</p>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const HAL = {emas:'Emas',perak:'Perak',perunggu:'Perunggu',kripto:'Kripto',makro:'Makro',mikro:'Mikro',berita:'Berita',dunia:'Ekonomi dunia'};
+const f = n => n.toLocaleString('id-ID',{maximumFractionDigits:2});
+const getJson = async u => { const r = await fetch(u,{cache:'no-store'}); if(!r.ok) throw Error(r.status); return r.json(); };
+let price, rate, iv = '15';
+let log = [];
+try{ log = JSON.parse(localStorage.getItem('emas') || '[]'); }catch(e){}
+
+$('nav').innerHTML = Object.entries(HAL).map(([k,v]) => `<a href="#${k}">${v}</a>`).join('');
+
+function widget(id, jenis, isi){
+  $(id).innerHTML = '<div class="tradingview-widget-container"><div class="tradingview-widget-container__widget"></div></div>';
+  const s = document.createElement('script');
+  s.src = `https://s3.tradingview.com/external-embedding/embed-widget-${jenis}.js`;
+  s.async = true;
+  s.text = JSON.stringify({width:'100%',colorTheme:'dark',locale:'id',...isi});
+  $(id).firstChild.append(s);
+}
+
+function chart(){
+  widget('tv','advanced-chart',{height:$('tv').clientHeight,symbol:'OANDA:XAUUSD',theme:'dark',timezone:'Asia/Jakarta',style:'1',
+    interval: iv === 'ALL' ? 'M' : iv, ...(iv === 'ALL' && {range:'ALL'})});
+  [...$('tf').children].forEach(b => b.classList.toggle('aktif', b.value === iv));
+}
+[['1m','1'],['5m','5'],['15m','15'],['1j','60'],['4j','240'],['1H','D'],['1Mg','W'],['1Bln','M'],['All','ALL']].forEach(([t,v]) => {
+  const b = document.createElement('button');
+  b.textContent = t; b.value = v; b.onclick = () => { iv = v; chart(); };
+  $('tf').append(b);
+});
+
+function render(){
+  if(!price) return;
+  const idr = v => rate ? 'Rp ' + Math.round(v).toLocaleString('id-ID') : '–';
+  const gram = price / 31.1034768 * rate;
+  const n = id => Number($(id).value) || 0;
+  $('usd').textContent = '$' + f(price);
+  $('karat').innerHTML = [24,23,22,18,17,16,14,10,9,8].map(k => {
+    const s = gram * k / 24;
+    return `<tr><td>${k}K</td><td>${idr(s)}</td><td>${idr((s*(1+n('margin')/100)+n('ongkos'))*(1+n('pajak')/100))}</td></tr>`;
+  }).join('');
+}
+['ongkos','margin','pajak'].forEach(id => $(id).oninput = render);
+
+async function segarkan(){
+  try{ rate = Number((await getJson('https://api.coinbase.com/v2/exchange-rates?currency=USD')).data.rates.IDR); }catch(e){}
+  try{
+    const p = (await getJson('https://api.gold-api.com/price/XAU')).price;
+    if(!(p > 0)) throw Error('kosong');
+    log.unshift({w:new Date().toLocaleTimeString('id-ID'), p, d: log[0] ? p - log[0].p : 0, t: Date.now()});
+    log.length = Math.min(log.length, 5000);
+    try{ localStorage.setItem('emas', JSON.stringify(log)); }catch(e){}
+    getJson('https://api.gold-api.com/price/XAG').then(d => $('info-perak').textContent = 'Perak: $' + f(d.price) + '/oz. Rasio emas/perak: ' + f(p/d.price)).catch(() => {});
+    price = p;
+    $('status').textContent = 'Diperbarui ' + log[0].w + ', otomatis tiap 30 detik.';
+  }catch(e){ $('status').textContent = 'Harga gagal diambil. Periksa internet.'; }
+  render();
+}
+
+const BESAR = [
+  'AS|4,00–4,25%|3,7%|2,3%|4,2%','Tiongkok|1,25%|0,6%|4,5%|5,2%','Zona euro|2,75%|3,7%|1,3%|6,6%',
+  'Jepang|1,50%|2,5%|1,1%|2,4%','Inggris|4,00%|3,6%|1,8%|4,7%','India|6,00%|6,17%|7,9%|5,0%','Indonesia|6,25%|3,01%|5,47%|4,75%'
+];
+const baris = tambah => $('negara').innerHTML = BESAR.map((r,i) => '<tr><td>' + r.split('|').concat(tambah[i] || ['…','…','…']).join('</td><td>') + '</td></tr>').join('');
+baris([]);
+
+async function data(kotak, kode, daftar){
+  $(kotak).innerHTML = '<p class="muted">Mengambil data…</p>';
+  const hasil = await Promise.all(daftar.map(async ([judul,id]) => {
+    try{
+      const d = await getJson(`https://api.worldbank.org/v2/country/${kode}/indicator/${id}?format=json&per_page=100`);
+      const b = (d[1] || []).filter(x => x.value !== null);
+      const v = b.map(x => x.value).reverse(), lo = Math.min(...v), hi = Math.max(...v);
+      const garis = v.map((y,i) => (i/(v.length-1||1)*300).toFixed(1) + ',' + (56-(y-lo)/((hi-lo)||1)*52).toFixed(1)).join(' ');
+      return `<details><summary>${judul}: ${b[0] ? f(b[0].value) + ' (' + b[0].date + ')' : 'tidak tersedia'}</summary><svg viewBox="0 0 300 60" style="width:100%"><polyline points="${garis}" fill="none" stroke="#2dea7e"/></svg><div class="tabel"><table>${b.map(x => `<tr><td>${x.date}</td><td>${f(x.value)}</td></tr>`).join('')}</table></div></details>`;
+    }catch(e){ return `<p class="muted">${judul}: gagal diambil.</p>`; }
+  }));
+  $(kotak).innerHTML = hasil.join('');
+}
+
+async function utang(){
+  const negara = {US:'AS',CN:'Tiongkok',XC:'Zona euro',JP:'Jepang',GB:'Inggris',IN:'India',ID:'Indonesia'};
+  const ambil = async id => (await getJson(`https://api.worldbank.org/v2/country/${Object.keys(negara).join(';')}/indicator/${id}?format=json&date=2005:2026&per_page=1000`))[1].filter(x => x.value !== null);
+  const uang = v => '$' + f(v/1e12) + ' T';
+  try{
+    const [pdb, rasio] = await Promise.all([ambil('NY.GDP.MKTP.CD'), ambil('GC.DOD.TOTL.GD.ZS')]);
+    const baru = (a,k) => a.filter(x => x.country.id === k).sort((x,y) => y.date - x.date)[0];
+    baris(Object.keys(negara).map(k => {
+      const g = baru(pdb,k), u = baru(rasio,k);
+      const dasar = u && pdb.find(x => x.country.id === k && x.date === u.date);
+      return [g ? uang(g.value) + ' (' + g.date + ')' : '–', u ? f(u.value) + '% (' + u.date + ')' : '–', dasar ? uang(u.value/100*dasar.value) : '–'];
+    }));
+  }catch(e){ baris(Array(7).fill(['gagal','gagal','gagal'])); }
+}
+const INDIKATOR = {
+  makro:[['PDB (USD)','NY.GDP.MKTP.CD'],['Pertumbuhan PDB (%)','NY.GDP.MKTP.KD.ZG'],['PDB per kapita (USD)','NY.GDP.PCAP.CD'],['Inflasi (%)','FP.CPI.TOTL.ZG'],['Pengangguran (%)','SL.UEM.TOTL.ZS'],['Utang pemerintah pusat (% PDB)','GC.DOD.TOTL.GD.ZS'],['Cadangan devisa termasuk emas (USD)','FI.RES.TOTL.CD']],
+  mikro:[['Perusahaan tercatat di bursa','CM.MKT.LDOM.NO'],['Nilai pasar saham (USD)','CM.MKT.LCAP.CD'],['Bisnis baru per 1.000 penduduk','IC.BUS.NDNS.ZS'],['Kredit ke swasta (% PDB)','FS.AST.PRVT.GD.ZS'],['Investasi asing masuk (USD)','BX.KLT.DINV.CD.WD']]
+};
+let daftarNegara;
+const semuaNegara = () => daftarNegara ||= getJson('https://api.worldbank.org/v2/country?format=json&per_page=400')
+  .then(d => d[1].filter(c => c.region.id !== 'NA').sort((a,b) => a.name.localeCompare(b.name)))
+  .catch(e => { daftarNegara = null; throw e; });
+async function negara(hal){
+  const sel = $('n-' + hal);
+  const isi = () => data('d-' + hal, sel.value, INDIKATOR[hal]);
+  sel.onchange = isi;
+  if(!sel.options.length){
+    try{
+      const d = await semuaNegara();
+      if(!sel.options.length){ d.forEach(c => sel.add(new Option(c.name, c.id))); sel.value = 'IDN'; }
+    }catch(e){ $('d-' + hal).textContent = 'Daftar negara gagal diambil. Buka ulang halaman ini.'; return; }
+  }
+  isi();
+}
+const URUT = {'NY.GDP.MKTP.CD':'PDB (USD miliar)','NY.GDP.PCAP.CD':'PDB per kapita (USD)','NY.GDP.MKTP.KD.ZG':'Pertumbuhan PDB (%)','FP.CPI.TOTL.ZG':'Inflasi (%)','SL.UEM.TOTL.ZS':'Pengangguran (%)','SP.POP.TOTL':'Penduduk (juta)','NE.EXP.GNFS.CD':'Ekspor (USD miliar)','FI.RES.TOTL.CD':'Cadangan devisa (USD miliar)'};
+Object.entries(URUT).forEach(([v,t]) => $('urut').add(new Option(t,v)));
+$('urut').onchange = () => peringkat();
+async function peringkat(){
+  const id = $('urut').value, bagi = URUT[id].includes('miliar') ? 1e9 : URUT[id].includes('juta') ? 1e6 : 1;
+  $('peringkat').innerHTML = '<tr><td colspan="3">Mengambil data…</td></tr>';
+  try{
+    const [c, d] = await Promise.all([semuaNegara(), getJson(`https://api.worldbank.org/v2/country/all/indicator/${id}?format=json&mrnev=1&per_page=400`)]);
+    if(id !== $('urut').value) return;
+    const sah = new Set(c.map(x => x.id));
+    $('peringkat').innerHTML = d[1].filter(x => sah.has(x.countryiso3code)).sort((a,b) => b.value - a.value)
+      .map((x,i) => `<tr><td>${i+1}. ${x.country.value}</td><td>${f(x.value/bagi)}</td><td>${x.date}</td></tr>`).join('');
+  }catch(e){ $('peringkat').innerHTML = '<tr><td colspan="3">Gagal diambil. Pilih lagi.</td></tr>'; }
+}
+async function kawasan(){
+  const W = {WLD:'Dunia',EAS:'Asia Timur dan Pasifik',SAS:'Asia Selatan',ECS:'Eropa dan Asia Tengah',MEA:'Timur Tengah (kelompok Bank Dunia)',SSF:'Afrika Sub-Sahara',NAC:'Amerika Utara',LCN:'Amerika Latin dan Karibia',HIC:'Pendapatan tinggi',UMC:'Menengah atas',LMC:'Menengah bawah',LIC:'Pendapatan rendah'};
+  $('kawasan').innerHTML = '<tr><td colspan="6">Mengambil data…</td></tr>';
+  try{
+    const data = await Promise.all([['NY.GDP.MKTP.CD',1e12],['NY.GDP.MKTP.KD.ZG',1],['FP.CPI.TOTL.ZG',1],['SL.UEM.TOTL.ZS',1],['SP.POP.TOTL',1e6]].map(async ([id,bagi]) => {
+      const d = await getJson(`https://api.worldbank.org/v2/country/${Object.keys(W).join(';')}/indicator/${id}?format=json&mrnev=1&per_page=100`);
+      return Object.fromEntries(d[1].map(x => [x.countryiso3code || x.country.id, f(x.value/bagi) + ' (' + x.date + ')']));
+    }));
+    $('kawasan').innerHTML = Object.entries(W).map(([k,n]) => `<tr><td>${n}</td>` + data.map(m => `<td>${m[k] || '–'}</td>`).join('') + '</tr>').join('');
+  }catch(e){ $('kawasan').innerHTML = '<tr><td colspan="6">Gagal diambil. Buka ulang halaman ini.</td></tr>'; }
+}
+const PILIHAN = {
+  makro:'FOREXCOM:SPXUSD FOREXCOM:NSXUSD OANDA:JP225USD OANDA:UK100GBP OANDA:EU50EUR IDX:COMPOSITE FX_IDC:USDIDR FX:EURUSD TVC:USOIL',
+  mikro:'IDX:BBCA IDX:BBRI IDX:TLKM IDX:ASII NASDAQ:AAPL NASDAQ:MSFT NASDAQ:NVDA NYSE:JPM NYSE:TM NYSE:BABA'
+};
+function rincian(){
+  const symbol = $('s-mikro').value;
+  widget('keuangan','financials',{symbol,height:600,displayMode:'regular'});
+  widget('profil','symbol-profile',{symbol,height:400});
+}
+function grafikAll(hal){
+  widget('g-'+hal,'advanced-chart',{height:420,symbol:$('s-'+hal).value,interval:'M',range:'ALL',theme:'dark',timezone:'Asia/Jakarta',allow_symbol_change:true});
+}
+Object.entries(PILIHAN).forEach(([hal,x]) => {
+  x.split(' ').forEach(v => $('s-'+hal).add(new Option(v.split(':')[1], v)));
+  $('s-'+hal).onchange = () => { grafikAll(hal); if(hal === 'mikro') rincian(); };
+});
+[['all_symbols','Semua'],['forex','Forex dan emas'],['stock','Saham'],['index','Indeks'],['crypto','Kripto']].forEach(([v,t]) => $('topik').add(new Option(t,v)));
+$('kode').onkeydown = e => {
+  const v = $('kode').value.trim().toUpperCase();
+  if(e.key !== 'Enter' || !v) return;
+  $('s-mikro').add(new Option(v, v)); $('s-mikro').value = v; grafikAll('mikro'); rincian();
+};
+const PASAR = 'indonesia:Indonesia america:AS japan:Jepang china:Tiongkok hongkong:Hong_Kong india:India uk:Inggris germany:Jerman france:Prancis canada:Kanada australia:Australia korea:Korea_Selatan taiwan:Taiwan singapore:Singapura malaysia:Malaysia thailand:Thailand brazil:Brasil ksa:Arab_Saudi turkey:Turki rsa:Afrika_Selatan';
+PASAR.split(' ').forEach(x => { const [v,t] = x.split(':'); $('pasar-saham').add(new Option(t.replace('_',' '),v)); });
+const daftarSaham = () => widget('daftar-saham','screener',{height:550,market:$('pasar-saham').value,defaultColumn:'overview',defaultScreen:'most_capitalized',showToolbar:true});
+$('pasar-saham').onchange = daftarSaham;
+('IDX:Indonesia NASDAQ:AS_Nasdaq NYSE:AS_NYSE TSE:Jepang SSE:Shanghai SZSE:Shenzhen HKEX:Hong_Kong NSE:India_NSE BSE:India_BSE KRX:Korea TWSE:Taiwan SGX:Singapura MYX:Malaysia SET:Thailand PSE:Filipina HOSE:Vietnam ASX:Australia NZX:Selandia_Baru LSE:London XETR:Jerman EURONEXT:Euronext MIL:Italia BME:Spanyol SIX:Swiss OMXSTO:Swedia TSX:Kanada BMFBOVESPA:Brasil BMV:Meksiko BYMA:Argentina TADAWUL:Arab_Saudi DFM:Dubai BIST:Turki JSE:Afrika_Selatan EGX:Mesir')
+  .split(' ').forEach(x => { const [v,t] = x.split(':'); $('bursa').add(new Option(t.replace('_',' '),v)); });
+$('tampil').onclick = () => {
+  const kode = $('emiten').value.trim().toUpperCase();
+  if(!kode) return;
+  const v = $('bursa').value + ':' + kode;
+  $('s-mikro').add(new Option(v, v)); $('s-mikro').value = v; grafikAll('mikro'); rincian();
+};
+$('emiten').onkeydown = e => { if(e.key === 'Enter') $('tampil').onclick(); };
+const arus = () => widget('arus','timeline',{height:550,displayMode:'regular',...($('topik').value === 'all_symbols' ? {feedMode:'all_symbols'} : {feedMode:'market',market:$('topik').value})});
+$('topik').onchange = arus;
+$('kata').onkeydown = e => { if(e.key === 'Enter' && $('kata').value.trim()) open('https://news.google.com/search?q=' + encodeURIComponent($('kata').value) + '&hl=id&gl=ID&ceid=ID:id','_blank','noopener'); };
+const BENUA = {
+  'Asia':'AF AM AZ BH BD BT BN KH CN CY GE IN ID IR IQ IL JP JO KZ KW KG LA LB MY MV MN MM NP KP OM PK PS PH QA SA SG KR LK SY TW TJ TH TL TR TM AE UZ VN YE',
+  'Eropa':'AL AD AT BY BE BA BG HR CZ DK EE FI FR DE GR HU IS IE IT LV LI LT LU MT MD MC ME NL MK NO PL PT RO RU SM RS SK SI ES SE CH UA GB VA',
+  'Afrika':'DZ AO BJ BW BF BI CV CM CF TD KM CG CD CI DJ EG GQ ER SZ ET GA GM GH GN GW KE LS LR LY MG MW ML MR MU MA MZ NA NE NG RW ST SN SC SL SO ZA SS SD TZ TG TN UG ZM ZW',
+  'Amerika Utara':'AG BS BB BZ CA CR CU DM DO SV GD GT HT HN JM MX NI PA KN LC VC TT US',
+  'Amerika Selatan':'AR BO BR CL CO EC GY PY PE SR UY VE',
+  'Oseania':'AU FJ KI MH FM NR NZ PW PG WS SB TO TV VU'
+};
+const nama = new Intl.DisplayNames(['id'],{type:'region'});
+const INDIKATOR_TABEL = {
+  makro:['NY.GDP.MKTP.CD','NY.GDP.MKTP.KD.ZG','FP.CPI.TOTL.ZG','SL.UEM.TOTL.ZS','GC.DOD.TOTL.GD.ZS'],
+  mikro:['CM.MKT.LDOM.NO','CM.MKT.LCAP.CD','IC.BUS.NDNS.ZS','FS.AST.PRVT.GD.ZS','BX.KLT.DINV.CD.WD']
+};
+const simpanan = {};
+async function satu(id){
+  if(!simpanan[id]) simpanan[id] = (async () => {
+    const url = `https://api.worldbank.org/v2/country/all/indicator/${id}?format=json&date=2000:2026&per_page=20000`;
+    let d;
+    try{ d = await getJson(url); }catch(e){ d = await getJson(url); }
+    const hasil = {};
+    d[1].forEach(x => { if(x.value !== null && (!hasil[x.country.id] || x.date > hasil[x.country.id].date)) hasil[x.country.id] = x; });
+    return hasil;
+  })().catch(e => { delete simpanan[id]; return null; });
+  return simpanan[id];
+}
+async function semua(hal){
+  const sel = $(hal === 'makro' ? 'benua' : 'benua-mikro'), badan = $(hal === 'makro' ? 'semua' : 'semua-mikro');
+  const pilih = sel.value;
+  badan.innerHTML = '<tr><td colspan="6">Mengambil data…</td></tr>';
+  const data = await Promise.all(INDIKATOR_TABEL[hal].map(satu));
+  if(pilih !== sel.value) return;
+  const kode = (pilih === 'Semua' ? Object.values(BENUA).join(' ') : BENUA[pilih]).split(' ');
+  badan.innerHTML = kode.map(k => [nama.of(k), k]).sort((a,b) => a[0].localeCompare(b[0],'id'))
+    .map(([n,k]) => `<tr><td>${n}</td>` + data.map((m,i) => {
+      const miliar = ['NY.GDP.MKTP.CD','CM.MKT.LCAP.CD','BX.KLT.DINV.CD.WD'].includes(INDIKATOR_TABEL[hal][i]);
+      return `<td>${!m ? 'gagal' : m[k] ? f(miliar ? m[k].value/1e9 : m[k].value) + ' (' + m[k].date + ')' : '–'}</td>`;
+    }).join('') + '</tr>').join('');
+}
+[['benua','makro'],['benua-mikro','mikro']].forEach(([id,hal]) => {
+  Object.keys(BENUA).forEach(b => $(id).add(new Option(`${b} (${BENUA[b].split(' ').length} negara)`, b)));
+  $(id).add(new Option('Semua benua', 'Semua'));
+  $(id).onchange = () => semua(hal);
+});
+const LOGAM = {perak:{s:'OANDA:XAGUSD',iv:'15'}, perunggu:{s:'OANDA:XCUUSD',iv:'D'}};
+let perak, tembaga;
+function grafikLogam(h){
+  const {s,iv} = LOGAM[h];
+  widget('tv-'+h,'advanced-chart',{height:$('tv-'+h).clientHeight,symbol:s,theme:'dark',timezone:'Asia/Jakarta',style:'1',interval:iv === 'ALL' ? 'M' : iv,...(iv === 'ALL' && {range:'ALL'})});
+  [...$('tf-'+h).children].forEach(b => b.classList.toggle('aktif', b.value === iv));
+}
+Object.keys(LOGAM).forEach(h => [['1m','1'],['5m','5'],['15m','15'],['1j','60'],['4j','240'],['1H','D'],['1Mg','W'],['1Bln','M'],['All','ALL']].forEach(([t,v]) => {
+  const b = document.createElement('button');
+  b.textContent = t; b.value = v; b.onclick = () => { LOGAM[h].iv = v; grafikLogam(h); };
+  $('tf-'+h).append(b);
+}));
+function renderLogam(){
+  const rp = v => rate ? 'Rp ' + Math.round(v).toLocaleString('id-ID') : '–';
+  const n = id => Number($(id).value) || 0;
+  if(perak){
+    $('usd-perak').textContent = '$' + f(perak);
+    $('t-perak').innerHTML = [999,950,925,900,800].map(k => {
+      const g = perak/31.1034768*rate*k/1000;
+      return `<tr><td>${k}</td><td>${rp(g)}</td><td>${rp((g*(1+n('ag-margin')/100)+n('ag-ongkos'))*(1+n('ag-pajak')/100))}</td></tr>`;
+    }).join('');
+  }
+  if(tembaga){
+    const kg = tembaga*2.20462262, sn = n('sn'), cu = Math.min(100, Math.max(0, n('cu')))/100;
+    const campur = sn > 0 || cu === 1 ? kg*cu + sn*(1-cu) : null;
+    $('usd-perunggu').textContent = campur ? '$' + f(campur) + '/kg' : '–';
+    $('t-perunggu').innerHTML = [['Tembaga',kg],['Timah',sn || null],['Perunggu',campur]].map(([t,v]) =>
+      `<tr><td>${t}</td><td>${v ? '$'+f(v) : 'isi harga timah'}</td><td>${v ? rp(v*rate) : '–'}</td></tr>`).join('');
+  }
+}
+async function logam(){
+  const ambil = async (kode, kotak, simpan) => {
+    try{
+      const p = (await getJson('https://api.gold-api.com/price/' + kode)).price;
+      if(!(p > 0)) throw Error('kosong');
+      simpan(p);
+      $(kotak).textContent = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID') + ', otomatis tiap 30 detik.';
+    }catch(e){ $(kotak).textContent = 'Harga gagal diambil. Akan dicoba lagi.'; }
+    renderLogam();
+  };
+  await Promise.all([ambil('XAG','st-perak',p => perak = p), ambil('HG','st-perunggu',p => tembaga = p)]);
+}
+['ag-ongkos','ag-margin','ag-pajak','cu','sn'].forEach(id => $(id).oninput = renderLogam);
+const KOIN = {
+  'Koin besar':[['bitcoin','BTC','BINANCE:BTCUSDT'],['ethereum','ETH','BINANCE:ETHUSDT'],['solana','SOL','BINANCE:SOLUSDT'],['cardano','ADA','BINANCE:ADAUSDT'],['usd-coin','USDC','KRAKEN:USDCUSD']],
+  'Pernah atau masih dikontroversikan':[['tether','USDT','KRAKEN:USDTUSD','Didenda regulator AS 2021 soal klaim cadangan'],['ripple','XRP','BINANCE:XRPUSDT','Digugat SEC AS 2020, perkara berakhir 2025'],['binancecoin','BNB','BINANCE:BNBUSDT','Binance mengaku bersalah di AS 2023 (anti pencucian uang)'],['tron','TRX','BINANCE:TRXUSDT','Pendirinya digugat SEC AS 2023'],['monero','XMR','KRAKEN:XMRUSD','Koin privasi, dihapus sejumlah bursa'],['terra-luna','LUNC','BINANCE:LUNCUSDT','Runtuh 2022'],['ftx-token','FTT','BINANCE:FTTUSDT','Token bursa FTX yang bangkrut 2022'],['dogecoin','DOGE','BINANCE:DOGEUSDT','Koin meme, sangat spekulatif'],['shiba-inu','SHIB','BINANCE:SHIBUSDT','Koin meme, sangat spekulatif'],['pepe','PEPE','BINANCE:PEPEUSDT','Koin meme, sangat spekulatif']]
+};
+Object.entries(KOIN).forEach(([g,d]) => d.forEach(k => $('koin').add(new Option(k[1], k[2]))));
+const grafikKoin = () => widget('g-kripto','advanced-chart',{height:420,symbol:$('koin').value,interval:'W',range:'ALL',theme:'dark',timezone:'Asia/Jakarta'});
+$('koin').onchange = grafikKoin;
+async function kripto(){
+  try{
+    const ids = Object.values(KOIN).flat().map(k => k[0]).join(',');
+    const d = await getJson('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=' + ids);
+    const m = Object.fromEntries(d.map(x => [x.id, x]));
+    const h = v => v == null ? '–' : '$' + v.toLocaleString('id-ID',{maximumSignificantDigits:6});
+    const rp = v => v == null || !rate ? '–' : 'Rp ' + (v*rate).toLocaleString('id-ID',{maximumSignificantDigits: v*rate >= 1 ? 10 : 4, maximumFractionDigits: v*rate >= 100 ? 0 : 8});
+    const tgl = t => t ? new Date(t).toLocaleDateString('id-ID') : '';
+    $('t-kripto').innerHTML = Object.entries(KOIN).map(([g,daftar]) => `<tr><th colspan="6">${g}</th></tr>` + daftar.map(([id,kode,,catatan]) => {
+      const x = m[id] || {}, c = x.price_change_percentage_24h;
+      return `<tr><td>${kode}${catatan ? '<br><small class="muted" style="display:block;width:11em;white-space:normal">'+catatan+'</small>' : ''}</td><td>${h(x.current_price)}</td><td>${rp(x.current_price)}</td><td style="color:${c < 0 ? '#ff6b6b' : '#2dea7e'}">${c == null ? '–' : f(c)+'%'}</td><td>${h(x.ath)}<br><small>${tgl(x.ath_date)}</small></td><td>${h(x.atl)}<br><small>${tgl(x.atl_date)}</small></td></tr>`;
+    }).join('')).join('');
+    $('st-kripto').textContent = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID') + ', tiap 1 menit. Rupiah hasil konversi kurs, bisa berbeda dari bursa lokal.';
+  }catch(e){ $('st-kripto').textContent = 'Harga kripto gagal diambil (bisa karena batas permintaan). Dicoba lagi 1 menit.'; }
+}
+setInterval(() => { if(!document.hidden && !$('kripto').hidden) kripto(); }, 60000);
+const simbol = (name, s) => ({name, symbols:s.split(' ').map(x => ({name:x}))});
+const MUAT = {
+  emas: chart,
+  async kripto(){ grafikKoin(); if(!rate) await segarkan(); kripto(); },
+  perak(){ grafikLogam('perak'); logam(); },
+  perunggu(){ grafikLogam('perunggu'); logam(); },
+  makro(){
+    grafikAll('makro');
+    widget('poin','market-quotes',{height:600,symbolsGroups:[
+      simbol('Indeks (poin)','FOREXCOM:SPXUSD FOREXCOM:NSXUSD OANDA:JP225USD OANDA:UK100GBP OANDA:EU50EUR OANDA:CN50USD IDX:COMPOSITE'),
+      simbol('Kurs','FX_IDC:USDIDR FX:EURUSD FX:GBPUSD FX:USDJPY FX_IDC:USDCNY FX_IDC:USDINR'),
+      simbol('Komoditas','OANDA:XAUUSD OANDA:XAGUSD TVC:USOIL')]});
+    utang();
+    widget('kalender','events',{height:420,countryFilter:'id,us,cn,eu,jp,gb,in'});
+    negara('makro');
+    semua('makro');
+  },
+  mikro(){
+    grafikAll('mikro');
+    rincian();
+    daftarSaham();
+    widget('saham','market-quotes',{height:500,symbolsGroups:[simbol('Indonesia','IDX:BBCA IDX:BBRI IDX:TLKM IDX:ASII'),simbol('AS','NASDAQ:AAPL NASDAQ:MSFT NASDAQ:NVDA NYSE:JPM')]});
+    negara('mikro');
+    semua('mikro');
+  },
+  berita(){ arus(); },
+  dunia(){
+    peringkat();
+    kawasan();
+    data('d-dunia','WLD',[['PDB dunia (USD)','NY.GDP.MKTP.CD'],['Pertumbuhan PDB (%)','NY.GDP.MKTP.KD.ZG'],['PDB per kapita (USD)','NY.GDP.PCAP.CD'],['Inflasi (%)','FP.CPI.TOTL.ZG'],['Pengangguran (%)','SL.UEM.TOTL.ZS'],['Jumlah penduduk','SP.POP.TOTL'],['Perdagangan (% PDB)','NE.TRD.GNFS.ZS'],['Ekspor barang dan jasa (USD)','NE.EXP.GNFS.CD'],['Investasi asing masuk (USD)','BX.KLT.DINV.CD.WD'],['Belanja militer (% PDB)','MS.MIL.XPND.GD.ZS'],['Harapan hidup (tahun)','SP.DYN.LE00.IN']]);
+  }
+};
+
+$('wilayah').innerHTML = ['Indonesia','Asia','Eropa','Afrika','Amerika','Oseania'].map(w =>
+  ['ekonomi','perusahaan'].map(j => `<a target="_blank" rel="noopener" href="https://news.google.com/search?q=${j}+${w}&hl=id&gl=ID&ceid=ID:id">${j} ${w}</a>`).join(', ')).join('<br>');
+
+function buka(){
+  const id = HAL[location.hash.slice(1)] ? location.hash.slice(1) : 'emas';
+  Object.keys(HAL).forEach(k => $(k).hidden = k !== id);
+  [...$('nav').children].forEach(a => a.classList.toggle('aktif', a.hash === '#' + id));
+  scrollTo(0,0);
+  MUAT[id]();
+}
+addEventListener('hashchange', buka);
+buka();
+segarkan();
+setInterval(() => { if(!document.hidden){ segarkan(); logam(); } }, 30000);
+</script>
+<script>
+(() => {
+  const s = document.createElement('section');
+  s.id = 'about';
+  s.lang = 'en';
+  s.hidden = true;
+  s.innerHTML = `
+    <h2>About Me</h2>
+    <p>Charts taught me patience, video taught me storytelling, and code is teaching me to build. This is how the three came together.</p>
+    <h2>2023: Trader and investment</h2>
+    <p>My journey started with the markets. A moving chart looked like noise at first, then like a story about fear, hope and timing. Trading and investing teach me to think before I act, respect risk and stay curious about why the world economy moves.</p>
+    <h2>2024: Video editing class</h2>
+    <p>I joined a video editing class and discovered that one good cut can change how a story feels. Since then I have paid attention to rhythm, colour and sound, and to what should be left out.</p>
+    <h2>2025: Starting out in IT</h2>
+    <p>I stepped into IT as a beginner with a simple question: what if I could build the tools I wish I had? Every error message is a small puzzle, and every working page is a reason to try the next idea.</p>
+    <h2>Designer</h2>
+    <p>Design is where it all meets. I want busy information to feel calm, clear and worth exploring.</p>
+    <h2>What comes next</h2>
+    <p>This website is my meeting point: market curiosity, an editor’s eye and a builder’s mindset. It is still growing, and so am I.</p>
+    <p>Nothing on this site is financial advice.</p>`;
+  const main = document.querySelector('main');
+  main.insertBefore(s, main.lastElementChild);
+ 
+  const a = document.createElement('a');
+  a.href = '#about';
+  a.textContent = 'About Me';
+  $('nav').append(a);
+ 
+  HAL.about = 'About Me';
+  MUAT.about = () => {};
+  buka();
+})();
+</script>
+<script>
+(() => {
+  const el = html => { const d = document.createElement('div'); d.innerHTML = html; return d; };
+ 
+  // ===== Makro dan mikro: indikator tambahan =====
+  INDIKATOR.makro.push(['Penduduk','SP.POP.TOTL'],['GNI per kapita (USD)','NY.GNP.PCAP.CD'],['Kurs per USD','PA.NUS.FCRF'],['Ekspor (USD)','NE.EXP.GNFS.CD'],['Impor (USD)','NE.IMP.GNFS.CD'],['Transaksi berjalan (% PDB)','BN.CAB.XOKA.GD.ZS'],['Penduduk miskin, garis nasional (%)','SI.POV.NAHC']);
+  INDIKATOR.mikro.push(['Bunga kredit (%)','FR.INR.LEND'],['Bunga simpanan (%)','FR.INR.DPST'],['Total pajak dan iuran (% laba)','IC.TAX.TOTL.CP.ZS'],['Lama mendirikan usaha (hari)','IC.REG.DURS'],['Pengguna internet (%)','IT.NET.USER.ZS'],['Akses listrik (%)','EG.ELC.ACCS.ZS']);
+ 
+  // ===== Satu indikator untuk SEMUA negara dan wilayah =====
+  Object.keys(INDIKATOR).forEach(hal => {
+    const box = el(`<h2>Semua negara, pilih indikator (${hal})</h2><select aria-label="Indikator"></select><input placeholder="Cari negara" aria-label="Cari negara"><div class="tabel"><table><thead><tr><th>Negara</th><th>Nilai</th><th>Tahun</th></tr></thead><tbody></tbody></table></div>`);
+    $(hal).prepend(box);
+    const sel = box.querySelector('select'), cari = box.querySelector('input'), badan = box.querySelector('tbody');
+    INDIKATOR[hal].forEach(([t,id]) => sel.add(new Option(t,id)));
+    let baris = [];
+    const tampil = () => badan.innerHTML = baris.filter(b => b[0].toLowerCase().includes(cari.value.toLowerCase()))
+      .map(b => `<tr><td>${b[0]}</td><td>${b[1]}</td><td>${b[2]}</td></tr>`).join('');
+    const muat = async () => {
+      const id = sel.value;
+      badan.innerHTML = '<tr><td colspan="3">Mengambil data…</td></tr>';
+      try{
+        const [c,d] = await Promise.all([semuaNegara(), getJson(`https://api.worldbank.org/v2/country/all/indicator/${id}?format=json&mrnev=1&per_page=400`)]);
+        if(id !== sel.value) return;
+        const m = Object.fromEntries((d[1] || []).map(x => [x.countryiso3code, x]));
+        baris = c.map(n => [n.name, m[n.id] ? f(m[n.id].value) : 'tidak tersedia', m[n.id] ? m[n.id].date : '–']);
+        tampil();
+      }catch(e){ badan.innerHTML = '<tr><td colspan="3">Gagal diambil. Pilih indikator lagi.</td></tr>'; }
+    };
+    sel.onchange = muat; cari.oninput = tampil;
+    const lama = MUAT[hal];
+    MUAT[hal] = () => { lama(); muat(); };
+  });
+ 
+  // ===== Kripto =====
+  const kr = el(`<h2>Daftar koin</h2>
+    <p class="muted">Harga rupiah dari Indodax. Untuk daftar resmi, salin kode koin dari lampiran CFX atau ICEX ke kotak di bawah, pisahkan dengan spasi, koma, atau baris baru. Koin tanpa harga Indodax tetap ditampilkan.</p>
+    <textarea rows="3" style="width:100%;background:#07140d;color:#d8f5e4" aria-label="Kode koin resmi"></textarea>
+    <input placeholder="Cari koin" aria-label="Cari koin"><p class="muted"></p>
+    <div class="tabel"><table><thead><tr><th>Koin</th><th>Harga (Rp)</th><th>Grafik</th></tr></thead><tbody></tbody></table></div>`);
+  $('kripto').append(kr);
+  const resmi = kr.querySelector('textarea'), cari = kr.querySelector('input'), info = kr.querySelector('p + textarea ~ p'), badan = kr.querySelector('tbody');
+  try{ resmi.value = localStorage.getItem('koin-resmi') || ''; }catch(e){}
+  let harga = {}, pesan = '';
+  const tampil = () => {
+    const daftar = [...new Set(resmi.value.toUpperCase().split(/[\s,;]+/).filter(k => /^[A-Z0-9]{1,15}$/.test(k)))];
+    const semua = (daftar.length ? daftar : Object.keys(harga)).sort();
+    info.textContent = semua.length + ' koin ' + (daftar.length ? 'dari daftar Anda. ' : 'dari Indodax. ') + pesan;
+    badan.innerHTML = semua.filter(k => k.includes(cari.value.trim().toUpperCase()))
+      .map(k => `<tr><td>${k}</td><td>${harga[k] ? Number(harga[k]).toLocaleString('id-ID',{maximumFractionDigits:8}) : '–'}</td><td><button data-k="${k}">Lihat</button></td></tr>`).join('');
+  };
+  badan.onclick = e => {
+    const k = e.target.dataset.k; if(!k) return;
+    widget('g-kripto','advanced-chart',{height:420,symbol:'CRYPTO:' + k + 'USD',interval:'D',theme:'dark',timezone:'Asia/Jakarta'});
+    $('g-kripto').scrollIntoView();
+  };
+  resmi.oninput = () => { try{ localStorage.setItem('koin-resmi', resmi.value); }catch(e){} tampil(); };
+  cari.oninput = tampil;
+  const ambil = async () => {
+    try{
+      const d = await getJson('https://indodax.com/api/summaries');
+      harga = Object.fromEntries(Object.entries(d.tickers).filter(([k]) => k.endsWith('_idr')).map(([k,t]) => [k.slice(0,-4).toUpperCase(), t.last]));
+      pesan = 'Diperbarui ' + new Date().toLocaleTimeString('id-ID') + '.';
+    }catch(e){ pesan = 'Harga Indodax tidak bisa diambil dari browser ini.'; }
+    tampil();
+  };
+  const kriptoLama = MUAT.kripto;
+  MUAT.kripto = () => { kriptoLama(); ambil(); };
+  setInterval(() => { if(!document.hidden && !$('kripto').hidden) ambil(); }, 60000);
+ 
+  // ===== Berita: hanya Google News =====
+  $('berita').innerHTML = `<h2>Berita dari Google News</h2>
+    <select id="gn-topik" aria-label="Topik"></select><select id="gn-negara" aria-label="Negara"></select>
+    <div class="bar"><input id="gn-kata" placeholder="Kata kunci lain (boleh kosong)" aria-label="Kata kunci"></div>
+    <p><a id="gn-buka" target="_blank" rel="noopener">Buka berita di Google News</a></p>`;
+  ['ekonomi','makroekonomi','mikroekonomi','saham','kripto','emas','perusahaan','bank sentral','inflasi'].forEach(t => $('gn-topik').add(new Option(t,t)));
+  const tautan = () => $('gn-buka').href = 'https://news.google.com/search?q=' + encodeURIComponent([$('gn-topik').value, $('gn-negara').value, $('gn-kata').value].join(' ').trim()) + '&hl=id&gl=ID&ceid=ID:id';
+  $('gn-negara').add(new Option('Seluruh dunia',''));
+  Object.values(BENUA).join(' ').split(' ').map(k => nama.of(k)).sort((a,b) => a.localeCompare(b,'id')).forEach(n => $('gn-negara').add(new Option(n,n)));
+  ['gn-topik','gn-negara','gn-kata'].forEach(id => $(id).oninput = tautan);
+  tautan();
+  MUAT.berita = () => {};
+ 
+  buka();
+})();
+</script>
+<script src="tambahan.js"></script>
+<script src="tambahan_2.js"></script>
+<script src="rapi.js"></script>
+<script src="google.js"></script>
+<script src="kode.gs"></script>
+</body>
+</html>
