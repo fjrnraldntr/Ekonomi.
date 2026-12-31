@@ -78,7 +78,7 @@ $('about').innerHTML = `<div class="ab">
 ${jalan('Economics · Coding · Video Editing · Graphic Design')}
 ${jalan('Analyst · Leadership · Management · Adaptability','garis')}
 <div class="dua" id="ab-saya">
-<div class="foto"><img src="fajar.png" alt="Fajar Nur Aldiantoro in a batik shirt"><img src="Fajar.png" alt=""></div>
+<div class="foto"><img src="fajar.png" alt="Fajar Nur Aldiantoro in a batik shirt"><img src="fajar.png" alt=""></div>
 <div><h2>Curious by nature, patient by practice.</h2>
 <p>Markets taught me to think before I act. Editing taught me that what you leave out matters. Code is teaching me that every error is just a puzzle waiting.</p>
 <p>My goal is simple: keep learning, layer by layer, and make economics feel clear and worth exploring.</p>
