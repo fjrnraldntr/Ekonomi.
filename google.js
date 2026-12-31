@@ -60,13 +60,15 @@ if(!sudah && API.startsWith('https')){(async () => {
   if(ig) model = ig[1].split(';').slice(3,5).join('').trim();
   else if(ip) model = ip[0];
   else try{ model = (await navigator.userAgentData.getHighEntropyValues(['model'])).model || model; }catch(e){}
-  const isi = JSON.stringify({model, sumber: /Instagram/i.test(ua) ? 'Instagram' : 'Lainnya', alat: /Android|iPhone|iPad/i.test(ua) ? 'HP/Tablet' : 'Komputer'});
+  let lokasi = '', koordinat = '';
+  try{ const g = await getJson('https://get.geojs.io/v1/ip/geo.json'); lokasi = [g.city, g.region, g.country].filter(Boolean).join(', '); if(g.latitude && g.longitude) koordinat = g.latitude + ',' + g.longitude; }catch(e){}
+  const isi = JSON.stringify({koordinat, lokasi, model, sumber: /Instagram/i.test(ua) ? 'Instagram' : 'Lainnya', alat: /Android|iPhone|iPad/i.test(ua) ? 'HP/Tablet' : 'Komputer'});
   fetch(API, {method:'POST', mode:'no-cors', body:isi})
     .then(() => { try{ sessionStorage.setItem('kunjung','1'); }catch(e){} }).catch(() => {});
 })();}
 const info = document.createElement('p');
 info.className = 'muted';
-info.textContent = 'Web ini mencatat tanggal, waktu, jenis perangkat, dan model HP setiap kunjungan.';
+info.textContent = 'Web ini mencatat tanggal, waktu, jenis perangkat, model HP, dan perkiraan kota (dari alamat IP, lewat geojs.io) setiap kunjungan.';
 document.querySelector('main').append(info);
 
 buka();
