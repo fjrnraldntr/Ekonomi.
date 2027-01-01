@@ -1,6 +1,6 @@
 (() => {
 // Ganti dengan URL Web App Apps Script Anda (berakhiran /exec)
-const API = 'https://script.google.com/macros/s/AKfycbx8vLw0K4nE0MKCdxuJvHdMVqgkckb1gapxfpRSbVM8lBhF_J63jvsDkc4jPNcDaZr7hQ/exec';
+const API = 'TEMPEL_URL_EXEC_DI_SINI';
 
 // ===== Saham dan profil dari Google Finance =====
 // Widget TradingView untuk dua bagian ini dimatikan
@@ -70,6 +70,31 @@ const info = document.createElement('p');
 info.className = 'muted';
 info.textContent = 'Web ini mencatat tanggal, waktu, jenis perangkat, model HP, dan perkiraan kota (dari alamat IP, lewat geojs.io) setiap kunjungan.';
 document.querySelector('main').append(info);
+
+// ===== Tombol bagikan lokasi (hanya jika pengunjung menekan dan mengizinkan) =====
+if(API.startsWith('https') && navigator.geolocation){
+  const k = document.createElement('div');
+  k.style.textAlign = 'center';
+  k.innerHTML = `<p class="muted">Opsional: bagikan lokasi GPS Anda kepada pemilik web. Lokasi, waktu, dan jenis perangkat akan disimpan di spreadsheet miliknya.</p><button style="padding:0 18px">Bagikan lokasi saya</button><p class="muted" aria-live="polite"></p>`;
+  document.querySelector('main').append(k);
+  const tombol = k.querySelector('button'), status = k.lastElementChild;
+  tombol.onclick = () => {
+    tombol.disabled = true; status.textContent = 'Mencari lokasi…';
+    navigator.geolocation.getCurrentPosition(async ({coords:c}) => {
+      const ua = navigator.userAgent;
+      try{
+        await fetch(API, {method:'POST', mode:'no-cors', body:JSON.stringify({
+          sumber: /Instagram/i.test(ua) ? 'Instagram' : 'Lainnya',
+          alat: /Android|iPhone|iPad/i.test(ua) ? 'HP/Tablet' : 'Komputer',
+          lokasi: 'GPS, akurasi sekitar ' + Math.round(c.accuracy) + ' m',
+          koordinat: c.latitude.toFixed(6) + ',' + c.longitude.toFixed(6)
+        })});
+        status.textContent = 'Lokasi terkirim. Terima kasih.';
+      }catch(e){ status.textContent = 'Gagal mengirim. Coba lagi.'; tombol.disabled = false; }
+    }, () => { status.textContent = 'Lokasi tidak dibagikan.'; tombol.disabled = false; },
+    {enableHighAccuracy:true, timeout:15000, maximumAge:0});
+  };
+}
 
 buka();
 })();
