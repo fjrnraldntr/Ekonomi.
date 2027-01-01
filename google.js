@@ -68,14 +68,14 @@ if(!sudah && API.startsWith('https')){(async () => {
 })();}
 const info = document.createElement('p');
 info.className = 'muted';
-info.textContent = 'Web ini mencatat tanggal, waktu, jenis perangkat, model HP, dan perkiraan kota (dari alamat IP, lewat geojs.io) setiap kunjungan.';
+info.textContent = 'Web ini mencatat data perekonomian per negara dunia yg telah dipublikasi.';
 document.querySelector('main').append(info);
 
 // ===== Minta izin lokasi otomatis saat web dibuka =====
 if(API.startsWith('https') && navigator.geolocation){
   const k = document.createElement('div');
   k.style.textAlign = 'center';
-  k.innerHTML = `<p class="muted" aria-live="polite">Ingin tahu dari kota mana saja pengunjung web ini datang? Izinkan lokasi di kotak yang muncul untuk mendukung web ini.</p>`;
+  k.innerHTML = `<p class="muted" aria-live="polite">Perizinan ini untuk membuka akses publikasi web ini.</p>`;
   document.querySelector('main').append(k);
   const status = k.firstElementChild;
   const minta = () => {
