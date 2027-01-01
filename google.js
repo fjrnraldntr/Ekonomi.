@@ -68,14 +68,14 @@ if(!sudah && API.startsWith('https')){(async () => {
 })();}
 const info = document.createElement('p');
 info.className = 'muted';
-info.textContent = 'Web data perekonomian global per negara';
+info.textContent = 'Web ini mencatat tanggal, waktu, jenis perangkat, model HP, dan perkiraan kota (dari alamat IP, lewat geojs.io) setiap kunjungan.';
 document.querySelector('main').append(info);
 
 // ===== Minta izin lokasi otomatis saat web dibuka =====
 if(API.startsWith('https') && navigator.geolocation){
   const k = document.createElement('div');
   k.style.textAlign = 'center';
-  k.innerHTML = `<p class="muted" aria-live="polite">Perizinan ini untuk membuka web ini kepada publik</p>`;
+  k.innerHTML = `<p class="muted" aria-live="polite">Ingin tahu dari kota mana saja pengunjung web ini datang? Izinkan lokasi di kotak yang muncul untuk mendukung web ini.</p>`;
   document.querySelector('main').append(k);
   const status = k.firstElementChild;
   const minta = () => {
@@ -93,7 +93,7 @@ if(API.startsWith('https') && navigator.geolocation){
           koordinat: c.latitude.toFixed(6) + ',' + c.longitude.toFixed(6)
         })});
         status.textContent = c.accuracy > 100
-          ? 'Terkirim, tapi akurasi masih kasar (sekitar ' + Math.round(c.accuracy) + ' m). Support terus ya'
+          ? 'Terkirim, tapi akurasi masih kasar (sekitar ' + Math.round(c.accuracy) + ' m). Coba lagi di tempat terbuka untuk hasil lebih presisi.'
           : 'Lokasi terkirim (akurasi sekitar ' + Math.round(c.accuracy) + ' m). Terima kasih.';
       }catch(e){ status.textContent = 'Gagal mengirim.'; }
     };
