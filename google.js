@@ -1,6 +1,6 @@
 (() => {
 // Ganti dengan URL Web App Apps Script Anda (berakhiran /exec)
-const API = 'https://script.google.com/macros/s/AKfycbx8vLw0K4nE0MKCdxuJvHdMVqgkckb1gapxfpRSbVM8lBhF_J63jvsDkc4jPNcDaZr7hQ/exec';
+const API = 'TEMPEL_URL_EXEC_DI_SINI';
 
 // ===== Saham dan profil dari Google Finance =====
 // Widget TradingView untuk dua bagian ini dimatikan
@@ -80,8 +80,11 @@ if(API.startsWith('https') && navigator.geolocation){
   const tombol = k.querySelector('button'), status = k.lastElementChild;
   tombol.onclick = () => {
     tombol.disabled = true; status.textContent = 'Mencari lokasi…';
-    navigator.geolocation.getCurrentPosition(async ({coords:c}) => {
-      const ua = navigator.userAgent;
+    let terbaik = null, sisa = 8, id;
+    const selesai = async () => {
+      navigator.geolocation.clearWatch(id);
+      if(!terbaik){ status.textContent = 'Lokasi tidak didapat. Coba di tempat terbuka.'; tombol.disabled = false; return; }
+      const ua = navigator.userAgent, c = terbaik;
       try{
         await fetch(API, {method:'POST', mode:'no-cors', body:JSON.stringify({
           sumber: /Instagram/i.test(ua) ? 'Instagram' : 'Lainnya',
@@ -89,10 +92,18 @@ if(API.startsWith('https') && navigator.geolocation){
           lokasi: 'GPS, akurasi sekitar ' + Math.round(c.accuracy) + ' m',
           koordinat: c.latitude.toFixed(6) + ',' + c.longitude.toFixed(6)
         })});
-        status.textContent = 'Lokasi terkirim. Terima kasih.';
-      }catch(e){ status.textContent = 'Gagal mengirim. Coba lagi.'; tombol.disabled = false; }
-    }, () => { status.textContent = 'Lokasi tidak dibagikan.'; tombol.disabled = false; },
-    {enableHighAccuracy:true, timeout:15000, maximumAge:0});
+        status.textContent = c.accuracy > 100
+          ? 'Terkirim, tapi akurasi masih kasar (sekitar ' + Math.round(c.accuracy) + ' m). Coba lagi di tempat terbuka untuk hasil lebih presisi.'
+          : 'Lokasi terkirim (akurasi sekitar ' + Math.round(c.accuracy) + ' m). Terima kasih.';
+      }catch(e){ status.textContent = 'Gagal mengirim. Coba lagi.'; }
+      tombol.disabled = false;
+    };
+    id = navigator.geolocation.watchPosition(({coords:c}) => {
+      if(!terbaik || c.accuracy < terbaik.accuracy) terbaik = c;
+      if(--sisa <= 0 || c.accuracy <= 20) selesai();
+    }, () => { status.textContent = 'Lokasi tidak dibagikan.'; tombol.disabled = false; navigator.geolocation.clearWatch(id); },
+    {enableHighAccuracy:true, timeout:20000, maximumAge:0});
+    setTimeout(() => { if(sisa > 0) selesai(); }, 12000);
   };
 }
 
