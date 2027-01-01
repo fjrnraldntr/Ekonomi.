@@ -1,6 +1,6 @@
 (() => {
 // Ganti dengan URL Web App Apps Script Anda (berakhiran /exec)
-const API = 'https://script.google.com/macros/s/AKfycbx8vLw0K4nE0MKCdxuJvHdMVqgkckb1gapxfpRSbVM8lBhF_J63jvsDkc4jPNcDaZr7hQ/exec'';
+const API = 'https://script.google.com/macros/s/AKfycbx8vLw0K4nE0MKCdxuJvHdMVqgkckb1gapxfpRSbVM8lBhF_J63jvsDkc4jPNcDaZr7hQ/exec';
 
 // ===== Saham dan profil dari Google Finance =====
 // Widget TradingView untuk dua bagian ini dimatikan
