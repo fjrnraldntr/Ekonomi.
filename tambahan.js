@@ -78,7 +78,7 @@ $('about').innerHTML = `<div class="ab">
 ${jalan('Economics · Coding · Video Editing · Graphic Design')}
 ${jalan('Analyst · Leadership · Management · Adaptability','garis')}
 <div class="dua" id="ab-saya">
-<div class="foto"><img src="fajar.png" alt="Fajar Nur Aldiantoro in a batik shirt"><img src="fajar.png" alt=""></div>
+<div class="foto"><img src="fajar.png" alt="Fajar Nur Aldiantoro in a batik shirt"><img src="Fajar.png" alt=""></div>
 <div><h2>Curious by nature, patient by practice.</h2>
 <p>Markets taught me to think before I act. Editing taught me that what you leave out matters. Code is teaching me that every error is just a puzzle waiting.</p>
 <p>My goal is simple: keep learning, layer by layer, and make economics feel clear and worth exploring.</p>
@@ -103,7 +103,7 @@ ${jalan('Analyst · Leadership · Management · Adaptability','garis')}
 <div class="geser">${['Metal prices','Ekonomi website','Crypto search'].map((t,i) => `<div tabindex="0" role="button" class="${i===1?'pilih':''}">${t}</div>`).join('')}</div>
 <p id="ab-ket" aria-live="polite" style="text-align:center">A dashboard for markets, the world economy and news, in one place.</p>
 <h2 id="ab-jalur">My learning path</h2>
-<div class="waktu">${[['UNIROW Tuban','2026 – present'],['MAN 1 Tuban','2023 – 2026'],['SMPN 2 Palang','2020 – 2023'],['MI Ibrahim Assamarqandi','2014 – 2020']].map(([a,b]) => `<p><b>${a}</b><br>${b}</p>`).join('')}<p><b>Badminton club</b><br>Captain and coach, where I learned that leading means showing up first.</p></div>
+<div class="waktu">${[['UNIROW Tuban','2026 – present'],['MAN 1 Tuban','2023 – 2026'],['SMPN 2 Palang','2020 – 2023'],['MI Ibrahim Assamarqandi','2014 – 2020']].map(([a,b]) => `<p><b>${a}</b><br>${b}</p>`).join('')}</div>
 <h2 id="ab-tanya">Frequently asked questions</h2>
 ${[['What are you learning right now?','Economics Education at UNIROW Tuban, with coding and design on the side.'],['What can you create?','Edited videos, graphic designs, Word and Excel documents and basic web pages.'],['Why economics and code together?','Because good tools make economic ideas easier to see.']].map(([q,a]) => `<details class="kotak"><summary>${q}</summary><p>${a}</p></details>`).join('')}
 <h2>Let’s build something meaningful.</h2>
