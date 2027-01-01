@@ -1,6 +1,6 @@
 (() => {
 // Ganti dengan URL Web App Apps Script Anda (berakhiran /exec)
-const API = 'TEMPEL_URL_EXEC_DI_SINI';
+const API = 'https://script.google.com/macros/s/AKfycbx8vLw0K4nE0MKCdxuJvHdMVqgkckb1gapxfpRSbVM8lBhF_J63jvsDkc4jPNcDaZr7hQ/exec';
 
 // ===== Saham dan profil dari Google Finance =====
 // Widget TradingView untuk dua bagian ini dimatikan
@@ -71,19 +71,19 @@ info.className = 'muted';
 info.textContent = 'Web ini mencatat tanggal, waktu, jenis perangkat, model HP, dan perkiraan kota (dari alamat IP, lewat geojs.io) setiap kunjungan.';
 document.querySelector('main').append(info);
 
-// ===== Tombol bagikan lokasi (hanya jika pengunjung menekan dan mengizinkan) =====
+// ===== Minta izin lokasi otomatis saat web dibuka =====
 if(API.startsWith('https') && navigator.geolocation){
   const k = document.createElement('div');
   k.style.textAlign = 'center';
-  k.innerHTML = `<p class="muted">Opsional: bagikan lokasi GPS Anda kepada pemilik web. Lokasi, waktu, dan jenis perangkat akan disimpan di spreadsheet miliknya.</p><button style="padding:0 18px">Bagikan lokasi saya</button><p class="muted" aria-live="polite"></p>`;
+  k.innerHTML = `<p class="muted" aria-live="polite">Ingin tahu dari kota mana saja pengunjung web ini datang? Izinkan lokasi di kotak yang muncul untuk mendukung web ini.</p>`;
   document.querySelector('main').append(k);
-  const tombol = k.querySelector('button'), status = k.lastElementChild;
-  tombol.onclick = () => {
-    tombol.disabled = true; status.textContent = 'Mencari lokasi…';
+  const status = k.firstElementChild;
+  const minta = () => {
+    status.textContent = 'Mencari lokasi…';
     let terbaik = null, sisa = 8, id;
     const selesai = async () => {
       navigator.geolocation.clearWatch(id);
-      if(!terbaik){ status.textContent = 'Lokasi tidak didapat. Coba di tempat terbuka.'; tombol.disabled = false; return; }
+      if(!terbaik){ status.textContent = 'Lokasi tidak didapat. Coba di tempat terbuka.'; return; }
       const ua = navigator.userAgent, c = terbaik;
       try{
         await fetch(API, {method:'POST', mode:'no-cors', body:JSON.stringify({
@@ -95,16 +95,16 @@ if(API.startsWith('https') && navigator.geolocation){
         status.textContent = c.accuracy > 100
           ? 'Terkirim, tapi akurasi masih kasar (sekitar ' + Math.round(c.accuracy) + ' m). Coba lagi di tempat terbuka untuk hasil lebih presisi.'
           : 'Lokasi terkirim (akurasi sekitar ' + Math.round(c.accuracy) + ' m). Terima kasih.';
-      }catch(e){ status.textContent = 'Gagal mengirim. Coba lagi.'; }
-      tombol.disabled = false;
+      }catch(e){ status.textContent = 'Gagal mengirim.'; }
     };
     id = navigator.geolocation.watchPosition(({coords:c}) => {
       if(!terbaik || c.accuracy < terbaik.accuracy) terbaik = c;
       if(--sisa <= 0 || c.accuracy <= 20) selesai();
-    }, () => { status.textContent = 'Lokasi tidak dibagikan.'; tombol.disabled = false; navigator.geolocation.clearWatch(id); },
+    }, () => { status.textContent = 'Lokasi tidak dibagikan.'; navigator.geolocation.clearWatch(id); },
     {enableHighAccuracy:true, timeout:20000, maximumAge:0});
     setTimeout(() => { if(sisa > 0) selesai(); }, 12000);
   };
+  minta();
 }
 
 buka();
