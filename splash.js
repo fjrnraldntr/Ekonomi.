@@ -9,7 +9,7 @@ d.style.cssText = 'position:fixed;inset:0;z-index:2147483647;background:#000;col
 d.innerHTML = `
   <div style="max-width:420px;background:#07140d;border:1px solid #174a2c;border-radius:14px;padding:28px">
     <h1 style="margin-top:0;font-size:1.4rem">Perizinan lokasi</h1>
-    <p>Halaman ini hanya terbuka setelah lokasi diizinkan. Koordinat tidak dikirim ke mana pun oleh layar ini.</p>
+    <p>Halaman ini hanya terbuka setelah lokasi diizinkan untuk memuat data perekonomian global.</p>
     <button id="splash-minta" style="min-height:44px;padding:0 20px;background:#2dea7e;color:#000;font-weight:700;border:0;border-radius:8px;cursor:pointer">Izinkan lokasi</button>
     <p id="splash-status" aria-live="polite" style="font-size:.85rem;color:#76a88a;margin-bottom:0"></p>
   </div>`;
