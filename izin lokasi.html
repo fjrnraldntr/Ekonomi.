@@ -20,8 +20,8 @@
 <div class="kotak" id="gerbang">
   <h1>Halaman ini memerlukan akses lokasi</h1>
   <p>Ini adalah demo pembelajaran tentang <code>navigator.geolocation</code>. Konten di bawah hanya tampil setelah lokasi diizinkan, karena fitur di halaman ini memang dirancang untuk memakai lokasi Anda.</p>
-  <button id="minta">Izinkan lokasi untuk melanjutkan</button>
-  <p class="catatan" id="status" aria-live="polite"></p>
+  <button id="minta" class="sembunyi">Coba lagi</button>
+  <p class="catatan" id="status" aria-live="polite">Meminta izin lokasi…</p>
 </div>
 
 <div class="kotak sembunyi" id="isi">
@@ -36,7 +36,7 @@ const isi = document.getElementById('isi');
 const status = document.getElementById('status');
 const tombol = document.getElementById('minta');
 
-tombol.onclick = () => {
+function mintaLokasi() {
   if (!navigator.geolocation) {
     status.textContent = 'Perangkat/browser ini tidak mendukung geolocation.';
     return;
@@ -55,15 +55,19 @@ tombol.onclick = () => {
     },
     err => {
       tombol.disabled = false;
+      tombol.classList.remove('sembunyi');
       // Pesan JUJUR: menjelaskan kenapa konten tidak tampil, bukan klaim "sistem error"
       const alasan = err.code === err.PERMISSION_DENIED
-        ? 'Izin lokasi ditolak. Karena fitur halaman ini memang membutuhkan lokasi, kontennya tidak dapat ditampilkan tanpa izin tersebut.'
+        ? 'Izin lokasi ditolak. Karena fitur halaman ini memang membutuhkan lokasi, kontennya tidak dapat ditampilkan tanpa izin tersebut. Anda bisa mengubah izin di pengaturan browser lalu coba lagi.'
         : 'Lokasi belum berhasil didapat (' + err.message + '). Coba lagi.';
       status.textContent = alasan;
     },
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
   );
-};
+}
+
+tombol.onclick = mintaLokasi;
+mintaLokasi(); // langsung minta izin begitu halaman dibuka
 </script>
 </body>
 </html>
