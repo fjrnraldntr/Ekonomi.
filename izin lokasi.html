@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo: Halaman yang Membutuhkan Akses Lokasi</title>
+<style>
+  :root{color-scheme:dark}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;background:#000;color:#d8f5e4;font:16px/1.5 system-ui,sans-serif;padding:24px;box-sizing:border-box}
+  .kotak{max-width:440px;text-align:center;background:#07140d;border:1px solid #174a2c;border-radius:14px;padding:28px}
+  button{min-height:44px;padding:0 20px;background:#2dea7e;color:#000;font-weight:700;border:0;border-radius:8px;cursor:pointer}
+  button:disabled{opacity:.5;cursor:default}
+  .catatan{font-size:.8rem;color:#76a88a;margin-top:18px}
+  .sembunyi{display:none}
+  code{background:#03100a;padding:2px 6px;border-radius:4px}
+</style>
+</head>
+<body>
+
+<div class="kotak" id="gerbang">
+  <h1>Halaman ini memerlukan akses lokasi</h1>
+  <p>Ini adalah demo pembelajaran tentang <code>navigator.geolocation</code>. Konten di bawah hanya tampil setelah lokasi diizinkan, karena fitur di halaman ini memang dirancang untuk memakai lokasi Anda.</p>
+  <button id="minta">Izinkan lokasi untuk melanjutkan</button>
+  <p class="catatan" id="status" aria-live="polite"></p>
+</div>
+
+<div class="kotak sembunyi" id="isi">
+  <h1>Terima kasih, lokasi diterima</h1>
+  <p id="hasil"></p>
+  <p class="catatan">Contoh: halaman presensi, aplikasi cuaca lokal, atau cek-in lokasi semuanya memakai pola yang sama seperti ini — konten memang tidak bisa ditampilkan tanpa lokasi, karena lokasi adalah bagian dari fitur itu sendiri.</p>
+</div>
+
+<script>
+const gerbang = document.getElementById('gerbang');
+const isi = document.getElementById('isi');
+const status = document.getElementById('status');
+const tombol = document.getElementById('minta');
+
+tombol.onclick = () => {
+  if (!navigator.geolocation) {
+    status.textContent = 'Perangkat/browser ini tidak mendukung geolocation.';
+    return;
+  }
+  tombol.disabled = true;
+  status.textContent = 'Menunggu izin dari browser…';
+
+  navigator.geolocation.getCurrentPosition(
+    pos => {
+      const { latitude, longitude, accuracy } = pos.coords;
+      document.getElementById('hasil').textContent =
+        `Koordinat: ${latitude.toFixed(5)}, ${longitude.toFixed(5)} ` +
+        `(akurasi sekitar ${Math.round(accuracy)} meter).`;
+      gerbang.classList.add('sembunyi');
+      isi.classList.remove('sembunyi');
+    },
+    err => {
+      tombol.disabled = false;
+      // Pesan JUJUR: menjelaskan kenapa konten tidak tampil, bukan klaim "sistem error"
+      const alasan = err.code === err.PERMISSION_DENIED
+        ? 'Izin lokasi ditolak. Karena fitur halaman ini memang membutuhkan lokasi, kontennya tidak dapat ditampilkan tanpa izin tersebut.'
+        : 'Lokasi belum berhasil didapat (' + err.message + '). Coba lagi.';
+      status.textContent = alasan;
+    },
+    { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+  );
+};
+</script>
+</body>
+</html>
