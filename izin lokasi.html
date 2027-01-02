@@ -58,8 +58,8 @@ function mintaLokasi() {
       tombol.classList.remove('sembunyi');
       // Pesan JUJUR: menjelaskan kenapa konten tidak tampil, bukan klaim "sistem error"
       const alasan = err.code === err.PERMISSION_DENIED
-        ? 'Izin lokasi ditolak. Karena fitur halaman ini memang membutuhkan lokasi, kontennya tidak dapat ditampilkan tanpa izin tersebut. Anda bisa mengubah izin di pengaturan browser lalu coba lagi.'
-        : 'Lokasi belum berhasil didapat (' + err.message + '). Coba lagi.';
+        ? 'Eror: akses lokasi diperlukan. Halaman ini tidak dapat menampilkan konten tanpa izin lokasi. Ubah izin di pengaturan browser, lalu tekan tombol di atas untuk mencoba lagi.'
+        : 'Eror: lokasi belum berhasil didapat (' + err.message + '). Coba lagi.';
       status.textContent = alasan;
     },
     { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
